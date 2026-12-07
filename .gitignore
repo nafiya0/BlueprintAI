@@ -1,0 +1,13 @@
+# Environment and secrets
+.env
+.env.*
+
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local project history
+project_history/
