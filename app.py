@@ -1,4 +1,16 @@
+import os
 import streamlit as st
+
+# Load Streamlit Community Cloud secrets into environment variables
+# so the existing agents can read them with os.getenv().
+try:
+    if "GEMINI_API_KEY" in st.secrets:
+        os.environ["GEMINI_API_KEY"] = str(st.secrets["GEMINI_API_KEY"])
+    if "GEMINI_MODEL" in st.secrets:
+        os.environ["GEMINI_MODEL"] = str(st.secrets["GEMINI_MODEL"])
+except Exception:
+    # Local development can continue using the project's .env file.
+    pass
 import streamlit.components.v1 as components
 import pandas as pd
 import json
