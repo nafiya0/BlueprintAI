@@ -44,7 +44,36 @@ class BlueprintPipeline:
 
         start_time = time.perf_counter()
 
-        result = agent_function()
+        # Retry only temporary Gemini overload/service-unavailable errors.
+        # Keep retries bounded so a failed request does not leave the user
+        # waiting indefinitely.
+        result = None
+        max_attempts = 3
+
+        for attempt in range(1, max_attempts + 1):
+            try:
+                result = agent_function()
+                break
+            except Exception as error:
+                message = str(error).lower()
+                temporary_error = (
+                    "503" in message
+                    or "service_unavailable" in message
+                    or "unavailable" in message
+                    or "429" in message
+                    or "resource_exhausted" in message
+                )
+
+                if not temporary_error or attempt == max_attempts:
+                    raise
+
+                wait_seconds = attempt * 2
+                self.notify(
+                    callback,
+                    f"{agent_name} is temporarily busy. Retrying ({attempt}/{max_attempts - 1})...",
+                    progress
+                )
+                time.sleep(wait_seconds)
 
         elapsed_time = time.perf_counter() - start_time
 
