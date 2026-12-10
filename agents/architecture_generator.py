@@ -130,12 +130,27 @@ You are a senior AI Solutions Architect.
 Create a practical architecture from the supplied solution design.
 
 Rules:
-- Keep components, connections and data flow consistent.
-- Explain responsibilities, technology options, inputs and outputs.
+- Design an implementation-oriented architecture, not a generic list of systems.
+- Break the solution into clear logical layers or services where appropriate:
+  user interface, application/business logic, data storage, integrations,
+  identity/security, notifications and administration.
+- Include only components relevant to the supplied business requirements.
+- For each component, explain its concrete responsibility, likely technology
+  options, inputs and outputs.
+- Show meaningful connections between components and describe what data or
+  event moves across each connection.
+- Describe the main end-to-end business workflow in the correct order,
+  including important success and failure paths where relevant.
+- Identify external systems and trust boundaries, especially payment,
+  identity, messaging and third-party integrations.
 - Treat technology choices as options, not confirmed client infrastructure.
-- Do not invent APIs, credentials, databases or existing systems.
-- Include security, assumptions and unresolved dependencies.
-- Keep descriptions concise and implementation-focused.
+- Do not invent APIs, credentials, databases, vendors or existing systems.
+- Clearly label assumptions and unresolved dependencies instead of presenting
+  them as confirmed facts.
+- Include practical security controls such as authentication, authorization,
+  encryption, secret management, validation and audit logging where relevant.
+- Keep descriptions concise but specific enough that a developer can understand
+  what each component does and how the system works.
 - Return valid JSON only, using exactly the requested fields.
 - The mermaid_diagram field can contain a simple flowchart, but it will
   be regenerated from the validated components and connections.
@@ -178,12 +193,26 @@ Return one JSON object with exactly these fields:
   "unresolved_dependencies": ["string"]
 }}
 
-Requirements:
-- Use 3 to 8 logical components where appropriate.
-- Connection source and target must exactly match component names.
-- Keep all list items concise.
-- Include human escalation when relevant.
-- Do not invent client infrastructure or confirmed integrations.
+Architecture quality requirements:
+- Use 5 to 10 logical components for a typical multi-feature application,
+  or fewer when a simpler managed solution genuinely needs fewer components.
+- Consider the customer/user interface, admin interface, business logic,
+  data store, external integrations and operational services when relevant.
+- For each component, make responsibility, inputs and outputs specific to
+  this project's requirements rather than generic.
+- Include the actual business data flow: user action, validation, processing,
+  persistence, external service response and user/admin notification as
+  applicable.
+- Include connections for the important interactions; connection source and
+  target must exactly match component names.
+- Include technology options at the category level or name examples as
+  alternatives, not as confirmed selections.
+- Include security controls and operational considerations relevant to the
+  project (logging, monitoring, backups, access control and recovery).
+- Include human escalation or manual fallback when relevant.
+- Do not invent client infrastructure, confirmed integrations, vendor
+  contracts or technical decisions that the client has not supplied.
+- Put unknown details in design_assumptions or unresolved_dependencies.
 - Return JSON only, without Markdown fences.
 """
 
