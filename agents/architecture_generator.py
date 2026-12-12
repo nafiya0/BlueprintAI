@@ -131,24 +131,45 @@ Create a practical architecture from the supplied solution design.
 
 Rules:
 - Design an implementation-oriented architecture, not a generic list of systems.
-- Break the solution into clear logical layers or services where appropriate:
-  user interface, application/business logic, data storage, integrations,
-  identity/security, notifications and administration.
-- Include only components relevant to the supplied business requirements.
-- For each component, explain its concrete responsibility, likely technology
-  options, inputs and outputs.
-- Show meaningful connections between components and describe what data or
-  event moves across each connection.
-- Describe the main end-to-end business workflow in the correct order,
-  including important success and failure paths where relevant.
+- Derive the architecture from the actual business capabilities and workflows
+  in the supplied solution design. Do not reuse a fixed component checklist.
+- Separate logical responsibilities clearly. Depending on the project, consider
+  user interfaces, application/business logic, identity and access, data storage,
+  domain modules, external integrations, notifications, reporting and operations.
+- Represent important capabilities as components when they have distinct
+  responsibilities or interfaces. For example, include inventory management,
+  order management, delivery management, payment handling, notifications or
+  analytics only when the requirements call for them.
+- Do not omit a required capability merely because it could live inside a
+  monolith. Show it as a logical module where that makes its responsibility
+  and interactions clearer.
+- Do not split every module into a separately deployed service. Recommend a
+  modular monolith for a small or early-stage system unless scale, team,
+  deployment or reliability needs justify distributed services.
+- Choose a sensible level of detail: usually 5-10 logical components for a
+  multi-feature business application, fewer for a genuinely simple solution,
+  and more only when justified by distinct requirements.
+- For every component, explain its concrete responsibility, technology options,
+  inputs and outputs using project-specific terms.
+- Show meaningful, directional connections. Explain the data, event, API call
+  or status change exchanged on each connection. Component names in
+  connections must exactly match component names.
+- Describe end-to-end workflows in order, including validation, persistence,
+  external responses, status updates and notifications where relevant.
+- Explain important failure paths: timeouts, rejected payments, unavailable
+  integrations, failed synchronization, duplicate events and retry exhaustion.
+  Include safe fallback, reconciliation or human intervention where appropriate.
 - Identify external systems and trust boundaries, especially payment,
-  identity, messaging and third-party integrations.
+  identity, messaging, maps, delivery and legacy integrations.
 - Treat technology choices as options, not confirmed client infrastructure.
 - Do not invent APIs, credentials, databases, vendors or existing systems.
 - Clearly label assumptions and unresolved dependencies instead of presenting
   them as confirmed facts.
 - Include practical security controls such as authentication, authorization,
-  encryption, secret management, validation and audit logging where relevant.
+  least privilege, encryption, secret management, input validation and audit
+  logging where relevant.
+- Include operational design where relevant: structured logs, monitoring,
+  alerts, backups, restore testing, health checks and recovery procedures.
 - Keep descriptions concise but specific enough that a developer can understand
   what each component does and how the system works.
 - Return valid JSON only, using exactly the requested fields.
@@ -194,25 +215,37 @@ Return one JSON object with exactly these fields:
 }}
 
 Architecture quality requirements:
-- Use 5 to 10 logical components for a typical multi-feature application,
-  or fewer when a simpler managed solution genuinely needs fewer components.
-- Consider the customer/user interface, admin interface, business logic,
-  data store, external integrations and operational services when relevant.
-- For each component, make responsibility, inputs and outputs specific to
-  this project's requirements rather than generic.
-- Include the actual business data flow: user action, validation, processing,
-  persistence, external service response and user/admin notification as
-  applicable.
-- Include connections for the important interactions; connection source and
-  target must exactly match component names.
-- Include technology options at the category level or name examples as
-  alternatives, not as confirmed selections.
-- Include security controls and operational considerations relevant to the
-  project (logging, monitoring, backups, access control and recovery).
+- Derive components from this project's features and business workflows. Do
+  not force a predetermined architecture or include irrelevant components.
+- Use a suitable number of logical components: generally 5-10 for a
+  multi-feature application, fewer for a simple solution, and more only when
+  justified by distinct responsibilities.
+- Check that every major functional requirement has an identifiable owner
+  component. For relevant projects, explicitly consider customer and admin
+  interfaces, authentication/authorization, core business modules, data
+  storage, external integrations, notifications, reporting and operations.
+- Keep related capabilities together when a modular monolith is appropriate;
+  distinguish logical modules from independently deployed services.
+- For each component, provide project-specific responsibility, technology
+  options, inputs and outputs. Avoid vague descriptions such as "handles data".
+- Include important directional connections. Every connection's source and
+  target must exactly match component names, and data_flow must say what is
+  exchanged and why.
+- Describe the end-to-end happy path and important failure paths, including
+  integration failures, timeouts, retries, duplicate requests/events, rejected
+  transactions and manual recovery when applicable.
+- For synchronization workflows, explain source of truth, direction, timing
+  assumptions, conflict handling and reconciliation needs when known; otherwise
+  record the unknowns as dependencies.
+- Include relevant security controls and operational considerations such as
+  logging, monitoring, alerting, backups, restore/recovery and access control.
 - Include human escalation or manual fallback when relevant.
+- Include technology options as alternatives, not confirmed selections.
 - Do not invent client infrastructure, confirmed integrations, vendor
   contracts or technical decisions that the client has not supplied.
 - Put unknown details in design_assumptions or unresolved_dependencies.
+- Before returning, check that requirements map to components, connections
+  reference valid names, and the diagram can represent the important flows.
 - Return JSON only, without Markdown fences.
 """
 
