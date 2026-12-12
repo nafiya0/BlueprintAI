@@ -121,7 +121,8 @@ class BlueprintPipeline:
         self,
         estimation,
         architecture,
-        solution
+        solution,
+        requirements
     ):
 
         checks = []
@@ -235,6 +236,121 @@ class BlueprintPipeline:
                 "Architecture diagram code is available."
                 if diagram
                 else "Architecture diagram is missing."
+            )
+        })
+
+        # Check 4: Architecture connection integrity
+        component_names = [
+            str(component.get("name", "")).strip()
+            for component in architecture_data.get("components", [])
+        ]
+        known_names = {name.casefold() for name in component_names if name}
+        invalid_connections = []
+        for connection in architecture_data.get("connections", []):
+            source = str(connection.get("source", "")).strip()
+            target = str(connection.get("target", "")).strip()
+            if source.casefold() not in known_names or target.casefold() not in known_names:
+                invalid_connections.append(f"{source} -> {target}")
+
+        checks.append({
+            "check": "Architecture connection integrity",
+            "status": "Passed" if not invalid_connections else "Warning",
+            "details": (
+                f"All {len(architecture_data.get('connections', []))} connections reference existing components."
+                if not invalid_connections
+                else "Connections reference missing component names: " + "; ".join(invalid_connections)
+            )
+        })
+
+        # Check 5: Requirement-to-architecture coverage.
+        # This is a transparent keyword heuristic, not a semantic guarantee.
+        requirement_groups = {
+            "Authentication and access": (
+                ("login", "sign in", "account", "authentication", "user account"),
+                ("auth", "identity", "user", "access", "application", "frontend")
+            ),
+            "Payments": (
+                ("payment", "checkout", "billing", "transaction"),
+                ("payment", "billing", "checkout", "order", "integration")
+            ),
+            "Notifications": (
+                ("notification", "alert", "email", "sms", "message"),
+                ("notification", "messaging", "background", "worker", "communication")
+            ),
+            "Reporting and analytics": (
+                ("report", "analytics", "dashboard", "business intelligence"),
+                ("report", "analytics", "dashboard", "data", "application")
+            ),
+            "Delivery management": (
+                ("delivery", "dispatch", "shipment", "tracking"),
+                ("delivery", "dispatch", "tracking", "order", "logistics")
+            ),
+            "Inventory management": (
+                ("inventory", "stock", "warehouse", "availability"),
+                ("inventory", "stock", "catalog", "database", "integration")
+            ),
+            "External integration": (
+                ("third-party", "third party", "external system", "legacy system", "api integration", "synchronize", "synchronization"),
+                ("integration", "adapter", "api", "worker", "external")
+            ),
+        }
+
+        component_text = " ".join(
+            " ".join([
+                str(component.get("name", "")),
+                str(component.get("responsibility", "")),
+                " ".join(component.get("inputs", []) or []),
+                " ".join(component.get("outputs", []) or []),
+            ]).lower()
+            for component in architecture_data.get("components", [])
+        )
+        functional_requirements = requirements.model_dump().get("functional_requirements", [])
+        covered = []
+        potentially_missing = []
+        for requirement in functional_requirements:
+            requirement_text = str(requirement).lower()
+            for group, (triggers, architecture_terms) in requirement_groups.items():
+                if any(trigger in requirement_text for trigger in triggers):
+                    if any(term in component_text for term in architecture_terms):
+                        covered.append(group)
+                    else:
+                        potentially_missing.append(group)
+
+        missing_groups = sorted(set(potentially_missing) - set(covered))
+        checked_groups = sorted(set(covered) | set(potentially_missing))
+        checks.append({
+            "check": "Functional requirement coverage",
+            "status": "Warning" if missing_groups else ("Passed" if checked_groups else "Not checked"),
+            "details": (
+                "Potentially unrepresented capabilities: " + ", ".join(missing_groups)
+                if missing_groups
+                else (
+                    "Architecture components appear to represent the detected capability areas: "
+                    + ", ".join(checked_groups)
+                    if checked_groups
+                    else "No capability areas matched the built-in keyword checks. Review requirement coverage manually."
+                )
+            )
+        })
+
+        # Check 6: Component detail completeness
+        incomplete_components = []
+        for component in architecture_data.get("components", []):
+            name = component.get("name", "Unnamed component")
+            missing_fields = [
+                field for field in ("responsibility", "inputs", "outputs")
+                if not component.get(field)
+            ]
+            if missing_fields:
+                incomplete_components.append(f"{name} ({', '.join(missing_fields)})")
+
+        checks.append({
+            "check": "Component responsibility and interfaces",
+            "status": "Passed" if not incomplete_components else "Warning",
+            "details": (
+                "Every component has a responsibility, inputs and outputs."
+                if not incomplete_components
+                else "Incomplete component definitions: " + "; ".join(incomplete_components)
             )
         })
 
@@ -373,7 +489,8 @@ class BlueprintPipeline:
             consistency_checks = self.run_consistency_checks(
                 estimation,
                 architecture,
-                solution
+                solution,
+                requirements
             )
 
             consistency_elapsed = (
