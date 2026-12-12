@@ -28,6 +28,32 @@ The generated blueprint can include:
 
 The application also supports saving and reopening project work, refining a project description through clarification, and exporting a solution blueprint as a PDF.
 
+## Screenshots
+
+### 1. BlueprintAI workspace
+
+The main workspace where users describe a business problem and start generating a solution blueprint.
+
+![BlueprintAI workspace](assets/screenshots/01-home.webp)
+
+### 2. Blueprint overview
+
+A consolidated project intelligence dashboard showing the review status, quality score, overall risk, readiness, and executive summary.
+
+![Blueprint overview](assets/screenshots/02-blueprint-overview.webp)
+
+### 3. Generated solution architecture
+
+The architecture view presents the system components and explains the responsibility of each component.
+
+![Generated solution architecture](assets/screenshots/03-architecture.webp)
+
+### 4. Risk assessment
+
+The risk intelligence view highlights the overall project risk, key concerns, and risk distribution.
+
+![Risk assessment](assets/screenshots/04-risk-assessment.webp)
+
 ## Multi-agent workflow
 
 BlueprintAI coordinates seven agents in sequence:
@@ -101,6 +127,12 @@ BlueprintAI/
 │   └── critic_reviewer.py
 ├── core/
 │   └── llm_client.py
+├── assets/
+│   └── screenshots/
+│       ├── 01-home.webp
+│       ├── 02-blueprint-overview.webp
+│       ├── 03-architecture.webp
+│       └── 04-risk-assessment.webp
 ├── app.py
 ├── pipeline.py
 ├── project_history.py
@@ -132,7 +164,7 @@ cd BlueprintAI
 
 ```powershell
 python -m venv venv
-.\venv\Scripts\Activate.ps1
+.\\venv\\Scripts\\Activate.ps1
 ```
 
 **macOS / Linux:**
