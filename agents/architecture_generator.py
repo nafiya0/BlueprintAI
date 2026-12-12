@@ -255,7 +255,46 @@ Architecture quality requirements:
                 system_instruction=self.get_system_prompt()
             )
 
-            data = json.loads(clean_json_response(response.output_text))
+            raw_output = response.output_text or ""
+
+            # Gemini can occasionally return almost-valid JSON (for example,
+            # an unquoted key or a malformed quote). Ask it to correct the
+            # response once instead of failing the entire blueprint run.
+            try:
+                data = json.loads(clean_json_response(raw_output))
+            except json.JSONDecodeError as first_error:
+                repair_prompt = f"""
+The following architecture response is intended to be JSON but contains a
+syntax error. Correct the JSON syntax only. Preserve all architecture facts,
+component names, connections, assumptions and dependencies. Do not add or
+remove design content. Return one valid JSON object matching this schema:
+- architecture_overview: string
+- components: array of objects with name, responsibility, technology_options, inputs, outputs
+- connections: array of objects with source, target, data_flow
+- data_flow_steps: array of strings
+- security_considerations: array of strings
+- mermaid_diagram: string
+- design_assumptions: array of strings
+- unresolved_dependencies: array of strings
+
+JSON parse error: {first_error}
+
+MALFORMED RESPONSE:
+{raw_output}
+
+Return valid JSON only. Do not use Markdown fences.
+"""
+                repair_response = self.client.interactions.create(
+                    model=self.model,
+                    input=repair_prompt,
+                    system_instruction=(
+                        "You are a JSON syntax repair utility. Return valid JSON only. "
+                        "Do not invent, summarize or alter the supplied content."
+                    )
+                )
+                repaired_output = repair_response.output_text or ""
+                data = json.loads(clean_json_response(repaired_output))
+
             validated_data = ArchitectureDesign.model_validate(data)
 
             # Always generate a clean diagram from validated architecture data.
